@@ -5,7 +5,7 @@ async function main() {
     const device = await frida.getLocalDevice();
 
     // 2. Spawn the Linux process with optional arguments and environment variables
-    const pid = await device.spawn(['/usr/bin/cat', '/etc/passwd'], {
+    const pid = await device.spawn([`${process.cwd()}/bin/hello`], {
         env: { 'MY_ENV_VAR': 'value' },
         stdio: 'pipe'
     });
@@ -17,9 +17,11 @@ async function main() {
 
     // 4. Define and create your JavaScript instrumentation script
     const source = `
-        Interceptor.attach(Module.getExportByName(null, 'open'), {
+        var m = Process.getModuleByName('hello');
+        var f = m.findExportByName('f');
+        Interceptor.attach(f, {
             onEnter(args) {
-                console.log('[*] open() called with path: ' + args[0].readUtf8String());
+                console.log('[*] f() called with path: ' + args[0].readUtf8String());
             }
         });
     `;

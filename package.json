@@ -2,6 +2,7 @@
   "name": "exploring.frida",
   "dependencies": {
     "@ch1c0t/ext": "^0.4.0",
+    "coffeescript": "^2.7.0",
     "frida": "^17.9.11"
   }
 }
