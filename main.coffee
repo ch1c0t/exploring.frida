@@ -18,7 +18,11 @@ run = ->
   session = await device.attach pid
   script = await session.createScript js """
     for m in Process.enumerateModules()
-      send(m)
+      send m
+
+      if m.name is 'hello'
+        f = m.findSymbolByName 'f'
+        send f
   """
 
   script.message.connect (message, data) ->
