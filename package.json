@@ -1,0 +1,7 @@
+{
+  "name": "exploring.frida",
+  "dependencies": {
+    "@ch1c0t/ext": "^0.4.0",
+    "frida": "^17.9.11"
+  }
+}
