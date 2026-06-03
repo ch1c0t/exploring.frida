@@ -6,8 +6,6 @@ js = (coffee_string) ->
   compile coffee_string, bare: true
 
 run = ->
-  p frida
-
   device = await frida.getLocalDevice()
   p device
 
