@@ -7,24 +7,9 @@ js = (coffee_string) ->
 
 run = ->
   device = await frida.getLocalDevice()
-  p device
-
   pid = await device.spawn ["#{process.cwd()}/bin/hello"]
   p "Spawned target process with PID: #{pid}"
   AtExit -> process.kill pid
-
-  device.on 'output', (_pid, fd, data) =>
-    source =
-      switch fd
-        when 1
-          'STDOUT'
-        when 2
-          'STDERR'
-        else
-          fd
-
-    text = data.toString 'utf-8'
-    p "[PID #{pid}] #{source}: #{text.trim()}"
 
   session = await device.attach pid
   script = await session.createScript js """
@@ -32,18 +17,27 @@ run = ->
       JSON.stringify object, null, 2
 
     for m in Process.enumerateModules()
-      send m
-
       if m.name is 'hello'
         f = m.findSymbolByName 'f'
-        send f
-
         main = m.findSymbolByName 'main'
-        send main
+
         Interceptor.attach main,
           onEnter: (args) ->
             console.log "Main reached. Threads active:"
             console.log jsonify Process.enumerateThreads()
+
+            Process.enumerateThreads
+              onMatch: (thread) ->
+                console.log "Stalking thread: \#{thread.id}"
+                Stalker.follow thread.id,
+                  events:
+                    call: true
+                    ret: false
+                    exec: false
+                  onReceive: (events) ->
+                    console.log Stalker.parse events
+              onComplete: ->
+                console.log "from onComplete()"
   """
 
   script.message.connect (message, data) ->
