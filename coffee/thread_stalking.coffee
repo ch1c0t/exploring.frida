@@ -35,6 +35,7 @@ run = ->
                     when 'call'
                       caller_address = event[1]
                       target_address = event[2]
+                      depth = event[3]
 
                       caller_name = DebugSymbol.fromAddress(caller_address).name
                       target_name = DebugSymbol.fromAddress(target_address).name
@@ -43,6 +44,7 @@ run = ->
                         call:
                           caller: \#{caller_name} \#{caller_address}
                           target: \#{target_name} \#{target_address}
+                          depth: \#{depth}
                       """
                 console.log()
   '''
