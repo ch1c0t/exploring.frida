@@ -7,7 +7,7 @@ run = ->
   AtExit -> process.kill pid
 
   session = await device.attach pid
-  script = await session.createScript js """
+  script = await session.createScript js '''
     jsonify = (object) ->
       JSON.stringify object, null, 2
 
@@ -33,11 +33,19 @@ run = ->
                   type = event[0]
                   switch type
                     when 'call'
-                      caller_address = DebugSymbol.fromAddress(event[1]).name
-                      target_address = DebugSymbol.fromAddress(event[2]).name
-                      console.log "\#{type} \#{caller_address} -> \#{target_address}"
+                      caller_address = event[1]
+                      target_address = event[2]
+
+                      caller_name = DebugSymbol.fromAddress(caller_address).name
+                      target_name = DebugSymbol.fromAddress(target_address).name
+
+                      console.log """
+                        call:
+                          caller: \#{caller_name} \#{caller_address}
+                          target: \#{target_name} \#{target_address}
+                      """
                 console.log()
-  """
+  '''
 
   script.message.connect (message, data) ->
     switch message.type

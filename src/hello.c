@@ -18,6 +18,6 @@ main (int argc,
   while (1)
   {
     f (i++);
-    sleep (1);
+    sleep (3);
   }
 }
