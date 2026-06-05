@@ -1,9 +1,4 @@
-require '@ch1c0t/ext'
-frida = require 'frida'
-
-{ compile } = require 'coffeescript'
-js = (coffee_string) ->
-  compile coffee_string, bare: true
+require './helpers'
 
 run = ->
   device = await frida.getLocalDevice()
