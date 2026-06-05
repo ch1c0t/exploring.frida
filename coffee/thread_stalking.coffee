@@ -11,7 +11,13 @@ run = ->
     jsonify = (object) ->
       JSON.stringify object, null, 2
 
-    for m in Process.enumerateModules()
+    modules = Process.enumerateModules()
+
+    for m in modules
+      if m.name isnt 'hello'
+        { base, size } = m
+        Stalker.exclude { base, size }
+
       if m.name is 'hello'
         f = m.findSymbolByName 'f'
         main = m.findSymbolByName 'main'
