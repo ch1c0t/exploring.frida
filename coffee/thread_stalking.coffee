@@ -26,18 +26,22 @@ run = ->
             console.log "Main reached. Threads active:"
             console.log jsonify Process.enumerateThreads()
 
-            Process.enumerateThreads
-              onMatch: (thread) ->
-                console.log "Stalking thread: \#{thread.id}"
-                Stalker.follow thread.id,
-                  events:
-                    call: true
-                    ret: false
-                    exec: false
-                  onReceive: (events) ->
-                    console.log Stalker.parse events
-              onComplete: ->
-                console.log "from onComplete()"
+            Stalker.follow @threadId,
+              events:
+                call: yes
+                ret: no
+              onReceive: (events) ->
+                console.log 'onReceive events'
+                parsed_events = Stalker.parse events,
+                  annotate: true
+                for event in parsed_events
+                  type = event[0]
+                  switch type
+                    when 'call'
+                      caller_address = DebugSymbol.fromAddress(event[1]).name
+                      target_address = DebugSymbol.fromAddress(event[2]).name
+                      console.log "\#{type} \#{caller_address} -> \#{target_address}"
+                console.log()
   """
 
   script.message.connect (message, data) ->
