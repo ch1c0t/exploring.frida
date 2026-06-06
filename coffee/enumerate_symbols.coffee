@@ -6,7 +6,6 @@ Run 'bin/hello', ->
       if m.name is 'hello'
         symbols = m.enumerateSymbols()
         for symbol in symbols
-          console.log jsonify symbol
-          console.log()
-        console.log "The number of symbols: \#{symbols.length}"
+          o symbol
+        p "The number of symbols: \#{symbols.length}"
   '''

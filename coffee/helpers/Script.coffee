@@ -8,6 +8,10 @@ f 'Script',
       jsonify = (object) ->
         JSON.stringify object, null, 2
 
+      o = (object) ->
+        p jsonify object
+        p()
+
       modules = Process.enumerateModules()
     """
 
