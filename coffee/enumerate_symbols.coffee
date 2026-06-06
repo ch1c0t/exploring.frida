@@ -1,13 +1,7 @@
 require './helpers'
 
-run = ->
-  device = await frida.getLocalDevice()
-  pid = await device.spawn ["#{process.cwd()}/bin/hello"]
-  p "Spawned target process with PID: #{pid}"
-  AtExit -> process.kill pid
-
-  session = await device.attach pid
-  script = await session.createScript js '''
+Run 'bin/hello', ->
+  @createScript '''
     jsonify = (object) ->
       JSON.stringify object, null, 2
 
@@ -20,19 +14,4 @@ run = ->
           console.log jsonify symbol
           console.log()
         console.log "The number of symbols: \#{symbols.length}"
-
   '''
-
-  script.message.connect (message, data) ->
-    switch message.type
-      when 'send'
-        p "[Agent] #{message.payload}"
-        p message.payload
-        p()
-      when 'error'
-        p "[Error] #{message.stack}"
-
-  await script.load()
-  await device.resume pid
-
-run()
