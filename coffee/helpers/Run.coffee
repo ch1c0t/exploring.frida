@@ -1,29 +1,8 @@
 global.Run = (path, fn) ->
-  unless path.startsWith '/'
-    path = "#{process.cwd()}/#{path}"
-
-  device = await frida.getLocalDevice()
-  pid = await device.spawn [path]
-
-  p """
-    Spawned target process with
-      path: #{path}
-      pid: #{pid}
-  """
-  p()
-
-  AtExit -> process.kill pid
-
-  session = await device.attach pid
-
-  context = RunContext {
-    fn
-    device
-    session
-  }
+  context = await RunContext { path, fn }
 
   await context.run()
-  { script } = context
+  { device, script, pid } = context
 
   script.message.connect (message, data) ->
     switch message.type

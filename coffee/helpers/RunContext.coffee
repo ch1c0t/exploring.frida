@@ -6,6 +6,19 @@ global.RunContext = bow
     run: ->
       @fn.call @
   init:
+    path: -> if @startsWith '/' then @ else "#{process.cwd()}/#{@}"
     fn: null
-    device: null
-    session: null
+  setup: ->
+    @device = await frida.getLocalDevice()
+    @pid = await @device.spawn [@path]
+    AtExit => process.kill @pid
+
+    p """
+      Spawned target process with
+        path: #{@path}
+        pid: #{@pid}
+    """
+    p()
+
+    @session = await @device.attach @pid
+    @
