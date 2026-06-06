@@ -1,7 +1,7 @@
 global.RunContext = bow
   methods:
     createScript: (code) ->
-      @script = await @session.createScript js code
+      @script = await @session.createScript Script { code }
       @script
     run: ->
       @fn.call @

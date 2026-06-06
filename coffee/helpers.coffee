@@ -6,5 +6,6 @@ global.frida = require 'frida'
 global.js = (coffee_string) ->
   compile coffee_string, bare: true
 
+require './helpers/Script'
 require './helpers/RunContext'
 require './helpers/Run'

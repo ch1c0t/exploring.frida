@@ -2,11 +2,6 @@ require './helpers'
 
 Run 'bin/hello', ->
   await @createScript '''
-    jsonify = (object) ->
-      JSON.stringify object, null, 2
-
-    modules = Process.enumerateModules()
-
     for m in modules
       if m.name is 'hello'
         symbols = m.enumerateSymbols()
