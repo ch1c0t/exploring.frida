@@ -1,7 +1,7 @@
 require './helpers'
 
 Run 'bin/hello', ->
-  @createScript '''
+  await @createScript '''
     jsonify = (object) ->
       JSON.stringify object, null, 2
 

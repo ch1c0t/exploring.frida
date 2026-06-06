@@ -10,19 +10,20 @@ global.Run = (path, fn) ->
       path: #{path}
       pid: #{pid}
   """
+  p()
 
   AtExit -> process.kill pid
 
   session = await device.attach pid
 
-  context = {
+  context = RunContext {
+    fn
     device
     session
-    createScript: (code) =>
-      @script = await session.createScript js code
   }
 
-  await fn.call context
+  await context.run()
+  { script } = context
 
   script.message.connect (message, data) ->
     switch message.type
