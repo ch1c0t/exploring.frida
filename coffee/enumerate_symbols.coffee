@@ -1,7 +1,7 @@
 require './helpers'
 
-Run 'bin/hello', ->
-  await @createScript '''
+Run 'bin/hello',
+  script: '''
     for m in modules
       if m.name is 'hello'
         symbols = m.enumerateSymbols()

@@ -1,4 +1,13 @@
-global.Run = (path, fn) ->
+global.Run = (path, object) ->
+  if typeof object is 'function'
+    fn = object
+  else
+    { script } = object
+    if script?
+      fn = -> await @createScript script
+    else
+      raise "Missing property .script in #{object}"
+
   context = await RunContext { path, fn }
 
   await context.run()
