@@ -1,13 +1,11 @@
 global.Run = (path, object) ->
   try
-    if typeof object is 'function'
-      fn = object
+    { script, after_load } = object
+
+    if script?
+      fn = -> await @createScript script
     else
-      { script } = object
-      if script?
-        fn = -> await @createScript script
-      else
-        raise "Missing property .script in #{object}"
+      throw "Missing property .script in #{object}"
 
     context = await RunContext { path, fn }
 
@@ -24,6 +22,9 @@ global.Run = (path, object) ->
           p "[Error] #{message.stack}"
 
     await script.load()
+    if after_load?
+      await context.run after_load
+
     await device.resume pid
   catch error
     console.error error

@@ -3,8 +3,9 @@ global.RunContext = bow
     createScript: (code) ->
       @script = await @session.createScript Script { code }
       @script
-    run: ->
-      @fn.call @
+    run: (fn) ->
+      fn ?= @fn
+      fn.call @
   init:
     path: -> if @startsWith '/' then @ else "#{process.cwd()}/#{@}"
     fn: null
